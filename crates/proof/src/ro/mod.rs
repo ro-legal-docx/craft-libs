@@ -14,6 +14,7 @@
 //!   anything further off.
 //! - **Grammar** ([`grammar`]): cheap, reliable rules with Romanian messages.
 
+mod context;
 pub mod grammar;
 mod suggest;
 #[cfg(test)]
@@ -44,6 +45,11 @@ pub fn dictionary() -> Arc<AffixDict> {
 /// UTF-8), for example one the user picked. On error the current dictionary stays.
 pub fn install_dictionary(aff: &str, dic: &str) -> Result<(), String> {
     DICT.install(aff, dic)
+}
+
+/// The dictionary file in use; an in-memory dictionary reports none.
+pub fn installed_path() -> Option<std::path::PathBuf> {
+    DICT.installed_path()
 }
 
 /// Is a Romanian dictionary available (spelling is checked)?

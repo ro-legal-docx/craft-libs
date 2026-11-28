@@ -39,8 +39,8 @@
 //!   dictionary installed on the system (rospell, e.g. LibreOffice's; not bundled), cedilla
 //!   `ş`/`ţ` read as comma-below `ș`/`ț`, hyphenated forms (`într-o`, `s-a`) part by part,
 //!   suggestions tuned for Romanian (missing diacritics, `î`/`â`, missing hyphens and spaces),
-//!   and conservative grammar rules with Romanian messages (`nici un` → `niciun`, a comma
-//!   before `ci`/`dar`). Hyphenation from a `ro` Language pack, else the English fallback.
+//!   and conservative checks plus narrow contextual diacritic suggestions for court phrases.
+//!   Broad `nici un` and comma-before-`ci`/`dar` guesses are disabled. Hyphenation from a `ro` Language pack, else the English fallback.
 //! - **Spanish** ([`ProofLang::Es`], [`ProofLang::EsMx`], [`ProofLang::Es419`], [`ProofLang::EsUy`],
 //!   module [`es`]): each variety's installed Hunspell dictionary (`es_ES`, `es_MX`, `es_419`,
 //!   `es_UY`, with fallbacks; not bundled), dictionary-driven suggestions, Uruguayan `vos` forms,
@@ -3223,7 +3223,8 @@ mod tests {
         assert_eq!((v[0].lang, v[0].message.as_str()), (ProofLang::Ro, "Posibilă greșeală de ortografie"));
         assert!(check_spelling_in("Ştiinţă şi ţară.", ProofLang::Ro).is_empty());
         assert!(suggest_in("cîine", 5, ProofLang::Ro).contains(&"câine".to_string()));
-        assert!(check_grammar_in("nici un test", ProofLang::Ro).iter().any(|i| i.message == "Se scrie legat: „niciun”"));
+        assert!(check_grammar_in("Instanta de judecată.", ProofLang::Ro).iter().any(|i| i.suggestions == ["Instanța"]));
+        assert!(check_grammar_in("Nu este nici un calculator, nici un telefon.", ProofLang::Ro).is_empty());
         assert_eq!(ProofLang::from_tag(Some("ro-RO")), ProofLang::Ro);
     }
 
@@ -3245,7 +3246,7 @@ mod tests {
         // Romanian grammar speaks Romanian and has no English a/an rule.
         let g = check_grammar_in("acesta acesta este a apple, nici un test", ProofLang::Ro);
         assert!(g.iter().any(|i| i.message == "Cuvânt repetat: „acesta”"), "{g:?}");
-        assert!(g.iter().any(|i| i.message == "Se scrie legat: „niciun”"), "{g:?}");
+        assert!(!g.iter().any(|i| i.message.starts_with("Se scrie legat:")), "context-dependent wording: {g:?}");
         assert!(!g.iter().any(|i| i.message.contains("\"an\"")), "{g:?}");
     }
 
