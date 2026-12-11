@@ -112,8 +112,10 @@ pub(crate) fn stacking(doc: &Document) -> (u32, BTreeMap<u32, u32>) {
 /// Revisions, move ranges, bookmarks and those editable ranges get fresh ids from the numbers left
 /// free, so no two annotations of different kinds share an id (#3307).
 pub(crate) struct AnnotationIds {
-    /// The ids the document's comments and editable ranges keep.
+    /// The ids reserved for comments, editable ranges and imported bookmarks.
     kept: BTreeSet<u32>,
+    /// Canonical decimal ids available to the first bookmark actually written with each id.
+    unclaimed_bookmarks: BTreeSet<String>,
     /// The lowest number a fresh id may take; past `u32::MAX` when none is left.
     next: u64,
     /// Editable ranges' fresh ids, by model id, for those whose id a comment has.
@@ -143,8 +145,16 @@ impl AnnotationIds {
             });
         }
         kept.extend(perms.iter().copied());
+        // Comments and editable ranges take precedence. Reserve imported bookmark ids before
+        // allocating revisions or remapping permissions. Values outside u32 cannot clash with them.
+        let unclaimed_bookmarks = doc
+            .bookmark_attrs
+            .values()
+            .filter_map(|attrs| decimal_id(&attrs.id))
+            .filter(|key| key.parse::<u32>().map_or(true, |id| kept.insert(id)))
+            .collect();
         // Fresh ids start at 1, where revisions were numbered before #3307.
-        let mut ids = Self { kept, next: 1, perms: BTreeMap::new() };
+        let mut ids = Self { kept, unclaimed_bookmarks, next: 1, perms: BTreeMap::new() };
         // Kept above, so no fresh id takes the number either kind has.
         let clashing: Vec<u32> = ids.kept.iter().copied().filter(|id| comments.contains(id) && perms.contains(id)).collect();
         for id in clashing {
@@ -159,7 +169,7 @@ impl AnnotationIds {
         self.perms.get(&id).copied().unwrap_or(id)
     }
 
-    /// A fresh id: the lowest number from 1 that no comment, editable range or earlier fresh id has. In the
+    /// A fresh id: the lowest number from 1 that no annotation has reserved or used. In the
     /// unreachable case of every `u32` being used, `u32::MAX` again rather than a wrapped id.
     pub(crate) fn fresh(&mut self) -> u32 {
         while let Ok(id) = u32::try_from(self.next) {
@@ -193,15 +203,36 @@ impl NoteMarks {
     }
 }
 
+/// Compare XML decimal spellings without a machine integer's digit limit.
+fn decimal_id(raw: &str) -> Option<String> {
+    let raw = raw.trim();
+    let digits = raw.strip_prefix(['+', '-']).unwrap_or(raw);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let digits = digits.trim_start_matches('0');
+    Some(if digits.is_empty() {
+        "0".into()
+    } else if raw.starts_with('-') {
+        format!("-{digits}")
+    } else {
+        digits.into()
+    })
+}
+
 pub(crate) struct Writer<'d> {
     doc: &'d Document,
     /// Numbered display equations written so far (automatic numbers are written as text).
     pub(crate) eq_number: u32,
     /// Media key → file name under `word/media/`.
     media_files: BTreeMap<String, String>,
-    bookmarks: HashMap<String, u32>,
+    bookmarks: HashMap<String, String>,
     /// The `w:id`s revisions, move ranges and bookmarks are given (see [`AnnotationIds`]).
     ids: AnnotationIds,
+    /// Current block and enclosing row/cell indices. Shared model blocks may occur more than once.
+    block_path: Vec<usize>,
+    /// Object indices to omit at the exact paragraph occurrence emitted structurally.
+    lifted_bookmarks: HashMap<Vec<usize>, std::collections::HashSet<usize>>,
     /// Move ranges open in the output: (revision, range `w:id`, destination?).
     open_moves: Vec<(u32, String, bool)>,
     docpr: u32,
@@ -336,13 +367,21 @@ impl Writer<'_> {
         if own != 0 && self.shape_ids.insert(own) { own.to_string() } else { self.next_docpr() }
     }
 
+    /// Reuse a unique imported ID or allocate an unused numeric ID for the bookmark name.
     fn bookmark_id(&mut self, name: &str) -> String {
         if let Some(id) = self.bookmarks.get(name) {
-            return id.to_string();
+            return id.clone();
         }
-        let id = self.ids.fresh();
-        self.bookmarks.insert(name.to_string(), id);
-        id.to_string()
+        let id = if let Some(attrs) = self.doc.bookmark_attrs.get(name)
+            && let Some(key) = decimal_id(&attrs.id)
+            && self.ids.unclaimed_bookmarks.remove(&key)
+        {
+            attrs.id.clone()
+        } else {
+            self.ids.fresh().to_string()
+        };
+        self.bookmarks.insert(name.to_string(), id.clone());
+        id
     }
 
     fn note_id(&mut self, part: u32, foot: bool) -> String {
