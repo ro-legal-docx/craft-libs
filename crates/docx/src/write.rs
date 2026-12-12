@@ -229,6 +229,7 @@ pub(crate) struct Writer<'d> {
     bookmarks: HashMap<String, String>,
     /// The `w:id`s revisions, move ranges and bookmarks are given (see [`AnnotationIds`]).
     ids: AnnotationIds,
+    in_table_cell: bool,
     /// Current block and enclosing row/cell indices. Shared model blocks may occur more than once.
     block_path: Vec<usize>,
     /// Object indices to omit at the exact paragraph occurrence emitted structurally.

@@ -227,7 +227,9 @@ impl Writer<'_> {
                     Some(del) => deleted_blocks(&part.blocks, del, 0),
                     None => part.blocks.clone(),
                 };
+                let outer = std::mem::replace(&mut self.in_table_cell, false);
                 self.blocks(w, &blocks, rels, false, depth + 1);
+                self.in_table_cell = outer;
             } else {
                 w.empty("w:p", &[]);
             }

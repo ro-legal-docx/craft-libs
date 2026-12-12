@@ -154,16 +154,12 @@ impl Writer<'_> {
             let mut buf = String::new();
             for (ci, c) in text.char_indices() {
                 let special = if c == craft_wordmodel::para::OBJ {
-                    if skipped.is_some_and(|indices| indices.contains(&k)) {
-                        k += 1;
+                    let index = k;
+                    k += 1;
+                    if skipped.is_some_and(|indices| indices.contains(&index)) {
                         continue;
                     }
-                    let o = p.objects.get(k);
-                    k += 1;
-                    Some(match o {
-                        Some(o) => Piece::Obj(o, base + ci),
-                        None => Piece::Text(String::new()),
-                    })
+                    Some(p.objects.get(index).map_or_else(|| Piece::Text(String::new()), |o| Piece::Obj(o, base + ci)))
                 } else {
                     char_piece(c, sym_font)
                 };

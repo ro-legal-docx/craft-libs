@@ -35,6 +35,7 @@ pub(crate) fn write_parts(doc: &Document, flavor: Flavor, options: WriteOptions)
         media_files: BTreeMap::new(),
         bookmarks: HashMap::new(),
         ids: super::AnnotationIds::new(doc),
+        in_table_cell: false,
         block_path: Vec::new(),
         lifted_bookmarks: HashMap::new(),
         open_moves: Vec::new(),
