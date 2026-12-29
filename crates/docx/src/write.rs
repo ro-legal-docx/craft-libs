@@ -206,7 +206,7 @@ impl<'a, F: FnMut(&craft_wordmodel::Paragraph)> StoryWalk<'a, F> {
 
     fn walk_shape_story(&mut self, id: u32, depth: usize, record: bool) {
         if let Some(part) = self.doc.parts.get(&id).filter(|p| p.kind == PartKind::TextBox)
-            && !self.txbx_links.get(&id).is_some_and(|(_, seq)| *seq > 0)
+            && self.txbx_links.get(&id).is_none_or(|(_, seq)| *seq == 0)
             && self.boxes.enter(id)
         {
             if self.seen_boxes.insert(id) {
@@ -491,6 +491,7 @@ pub(crate) struct Writer<'d> {
     ids: AnnotationIds,
     /// Unanchored comment replies emitted alongside their anchored ancestor's range.
     comment_replies: CommentReplyAnchors,
+    in_table_cell: bool,
     /// Current block and enclosing row/cell indices. Shared model blocks may occur more than once.
     block_path: Vec<usize>,
     /// Object indices to omit at the exact paragraph occurrence emitted structurally.

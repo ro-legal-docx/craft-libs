@@ -124,6 +124,20 @@ fn annotations_of_different_kinds_keep_distinct_ids_through_a_save() {
 }
 
 #[test]
+fn imported_bookmark_ids_respect_the_shared_annotation_space() {
+    let mut doc = craft_docx::read(&docx(10, 20, 1, 30)).unwrap();
+    let written = check_distinct(&doc);
+    for kind in ["w:commentRangeStart", "w:permStart"] {
+        let reserved = written[kind][0].parse::<u32>().unwrap();
+        std::sync::Arc::make_mut(&mut doc.bookmark_attrs).get_mut("Mark").unwrap().id = format!("+00{reserved}");
+        let saved = check_distinct(&doc);
+        assert_ne!(saved["w:bookmarkStart"][0].parse::<u32>().unwrap(), reserved);
+    }
+    std::sync::Arc::make_mut(&mut doc.bookmark_attrs).get_mut("Mark").unwrap().id = "+0010".into();
+    assert_eq!(check_distinct(&doc)["w:bookmarkStart"], ["+0010"]);
+}
+
+#[test]
 fn an_editable_range_at_the_last_id_keeps_it_and_nothing_wraps_onto_it() {
     let mut d = craft_docx::read(&docx(10, 20, 1, 30)).unwrap();
     let Some(Block::Para(p)) = d.body.first_mut().map(std::sync::Arc::make_mut) else { panic!("the paragraph is read") };
