@@ -85,6 +85,7 @@ fn a_document_dialog_keeps_the_decimals_of_its_number_rows() {
                 .values(Bind::bound(&mut fields))
                 .show(ui);
         });
+        super::dot_decimals(&mut fixture);
         fixture.room(vec2(900.0, 700.0));
         fixture.settle();
         fixture.texts().iter().map(|run| run.text.clone()).collect::<Vec<_>>()
@@ -106,6 +107,7 @@ fn a_stepped_apps_number_row_writes_its_steps_zeros_only_where_it_keeps_them() {
             ParamDialog::new("gain", "Audio Gain", vec![row]).values(Bind::bound(&mut fields)).show(ui);
         });
         fixture.root_value(precision);
+        super::dot_decimals(&mut fixture);
         fixture.room(vec2(900.0, 700.0));
         fixture.settle();
         fixture.texts().iter().map(|run| run.text.clone()).collect::<Vec<_>>()
@@ -133,6 +135,7 @@ fn a_stepped_apps_number_row_by_ones_writes_a_whole_number_whole_and_a_fraction_
         .show(ui);
     });
     fixture.root_value(craft_ui::text::NumberPrecision::Stepped);
+    super::dot_decimals(&mut fixture);
     fixture.room(vec2(900.0, 700.0));
     fixture.settle();
     let texts: Vec<String> = fixture.texts().iter().map(|run| run.text.clone()).collect();

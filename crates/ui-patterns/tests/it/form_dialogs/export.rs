@@ -859,6 +859,7 @@ fn export_as(source: PixelSize, options: &Rc<RefCell<ExportOptions>>) -> Fixture
         let mut current = shared.borrow_mut();
         let _ = ExportAsDialog::new("Poster", source, Bind::bound(&mut *current)).show(ui);
     });
+    super::dot_decimals(&mut fixture);
     fixture.room(Vec2::new(1400.0, 1000.0));
     fixture.settle();
     fixture

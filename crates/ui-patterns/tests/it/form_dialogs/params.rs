@@ -302,6 +302,7 @@ fn rows(params: Vec<Param>, values: &Rc<RefCell<DialogFields>>) -> Fixture {
     let mut fixture = Fixture::new(move |ui| {
         let _ = ParamRows::new("Form", &params, Bind::bound(&mut *shown.borrow_mut())).show(ui);
     });
+    super::dot_decimals(&mut fixture);
     fixture.settle();
     fixture
 }
@@ -1855,6 +1856,7 @@ fn parameter_dialogs_15539_show_declared_units_and_keep_parsing() {
         let mut fixture = Fixture::new(move |ui| {
             let _ = ParamDialog::new(title, title, params.clone()).values(Bind::bound(&mut *shown.borrow_mut())).show(ui);
         });
+        super::dot_decimals(&mut fixture);
         fixture.room(Vec2::new(1280.0, 800.0)).settle();
         for (label, suffix, _) in &units {
             let field = fixture.by_label(label).expect("the number field");

@@ -1481,6 +1481,7 @@ fn a_typed_value_past_a_rows_range_is_clamped_and_the_host_takes_one_range_alert
     host.borrow_mut().open(HostedParamDialog::new(fixture.ctx(), "light", DialogFields::new(), light));
     fixture.idle(6);
     // The number field named `label`: a range row's slider, before it on the line, carries the same name.
+    super::dot_decimals(&mut fixture);
     let enter = |fixture: &mut Fixture, label: &str, text: &str| {
         let field = fixture
             .by_role(Role::SPIN_BUTTON)
@@ -2367,6 +2368,7 @@ fn angle_rows(fields: Rc<RefCell<DialogFields>>) -> Fixture {
         let mut held = fields.borrow_mut();
         ParamDialog::new("angles", "Angles", rows).values(Bind::bound(&mut *held)).show(ui);
     });
+    super::dot_decimals(&mut fixture);
     fixture.room(Vec2::new(1440.0, 900.0));
     fixture.settle();
     fixture

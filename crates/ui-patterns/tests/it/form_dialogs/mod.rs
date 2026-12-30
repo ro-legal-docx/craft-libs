@@ -31,3 +31,13 @@ pub(crate) mod scale_styles_menu;
 pub(crate) mod section_list;
 pub(crate) mod size_model;
 pub(crate) mod text_edit_menu;
+
+/// Trials that enter or compare dot-decimal strings own their number format.
+fn dot_decimals(fixture: &mut craft_ui::testing::Fixture) {
+    use std::sync::Arc;
+    let (catalog, errors) = craft_i18n::I18n::from_owned([], &["en"]);
+    assert!(errors.is_empty());
+    catalog.set_format(craft_i18n::Format::from_tag("en-US"));
+    fixture
+        .host(Arc::new(craft_host::Host::builder(craft_host::AppInfo { id: "trial", name: "Trial", version: "0" }).i18n(Arc::new(catalog)).build()));
+}

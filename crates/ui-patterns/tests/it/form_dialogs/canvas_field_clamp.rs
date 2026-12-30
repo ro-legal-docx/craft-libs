@@ -23,6 +23,7 @@ fn check_fields(unit: UnitKind, relative: bool, cases: &[(&str, &str, f64)], exp
     host.borrow_mut().open(HostedCanvasSize::new(values, build_canvas));
     let shown = Rc::clone(&host);
     let mut fixture = Fixture::new(move |ui| shown.borrow_mut().run(ui));
+    super::dot_decimals(&mut fixture);
     fixture.room(vec2(1400.0, 1000.0)).idle(10);
 
     for &(field, input, expected_value) in cases {

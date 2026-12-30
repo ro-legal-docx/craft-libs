@@ -850,6 +850,7 @@ fn the_zoom_field_reads_the_fitted_scale() {
     measured.idle(10);
     let (_, shown_once) = open(HostedSaveForWeb::new("poster.psd", IMAGE, texture()));
     for (kind, mut fixture) in [("measured", measured), ("shown once", shown_once)] {
+        super::dot_decimals(&mut fixture);
         let tab = fixture.by_label("2-Up").expect("the 2-Up tab");
         fixture.click(&tab).idle(4);
         let well = pane_rects(&fixture)[0].size();
