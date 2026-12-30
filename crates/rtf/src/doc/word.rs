@@ -25,6 +25,8 @@ impl Reader {
                 self.pict_depth = Some(self.depth());
                 self.pict_defshp = false;
                 self.pict_after_shape = self.pict_follows_shape();
+                self.pict_defshp = false;
+                self.pict_after_shape = self.pict_follows_shape();
                 self.pict_hex.clear();
                 self.pict_half = None;
                 self.pict_kind = 0;
@@ -272,7 +274,8 @@ impl Reader {
                     "brdrthtnlg" => BorderStyle::ThickThinLargeGap,
                     "brdrtnthtnlg" => BorderStyle::ThinThickThinLargeGap,
                     "brdrdot" => BorderStyle::Dotted,
-                    "brdrdash" | "brdrdashsm" => BorderStyle::Dashed,
+                    "brdrdash" => BorderStyle::Dashed,
+                    "brdrdashsm" => BorderStyle::DashSmallGap,
                     "brdrdashd" | "brdrdashdd" => BorderStyle::DotDash,
                     "brdrtriple" => BorderStyle::Triple,
                     "brdrwavy" => BorderStyle::Wave,
