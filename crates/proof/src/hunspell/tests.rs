@@ -32,3 +32,8 @@ fn utf8_dictionaries_keep_single_byte_flags() {
     assert!(decode(b"SET UTF-8\nSFX a Y 1\nSFX a 0 \xe9 .\n", b"").is_err(), "an affix must be UTF-8");
     assert!(decode(b"SET UTF-8\n", b"1\nh\xe1z/a\n").is_err(), "a stem must be UTF-8");
 }
+
+#[test]
+fn all_romanian_dictionary_extensions_are_considered() {
+    assert_eq!(super::search::lo_ext_dirs_all(&["ro_RO", "ro-RO", "ro_MD", "ro"]).unwrap(), ["dict-ro", "dict-ro-RO", "dict-ro-MD"]);
+}

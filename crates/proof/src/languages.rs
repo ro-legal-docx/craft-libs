@@ -1,7 +1,7 @@
 //! The table of languages proofed against Hunspell dictionaries, and the dictionary-folder and load-error API.
 
 use super::{
-    DICTIONARY_GENERATION, EnglishSource, Issue, Options, Ordering, ProofLang, cs, english, es, gu, hi, hr, hunspell, id, it, pack_lang, pl, pt, ru,
+    DICTIONARY_GENERATION, EnglishSource, Issue, Options, Ordering, ProofLang, cs, english, es, gu, hi, hr, hunspell, id, it, pack_lang, pl, pt, ro, ru,
     slot, tr,
 };
 
@@ -21,7 +21,7 @@ pub(super) struct Language {
 
 /// Every language proofed against a Hunspell dictionary, in the order File › Options › Proofing
 /// lists them. English has a built-in word list and is handled apart.
-pub(super) static LANGUAGES: [Language; 14] = [
+pub(super) static LANGUAGES: [Language; 15] = [
     Language {
         lang: ProofLang::Pl,
         slot: &pl::DICT,
@@ -135,6 +135,14 @@ pub(super) static LANGUAGES: [Language; 14] = [
         is_correct: es::is_correct_with_options,
         suggest: es::suggest,
         grammar: |t, l, _| es::grammar::check(t, l),
+    },
+    Language {
+        lang: ProofLang::Ro,
+        slot: &ro::DICT,
+        message: "Posibilă greșeală de ortografie",
+        is_correct: |w, _, _| ro::is_correct(w),
+        suggest: |w, n, _| ro::suggest(w, n),
+        grammar: |t, _, c| ro::grammar::check_with(t, c),
     },
 ];
 

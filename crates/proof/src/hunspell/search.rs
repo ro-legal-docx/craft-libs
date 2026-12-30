@@ -162,7 +162,7 @@ pub fn find(names: &[&str]) -> Option<(PathBuf, PathBuf)> {
 /// 4. any other installed pack of the language (another region: `pt-pt`, the bare `pt`);
 /// 5. the system's folders, the other names (`pt`).
 pub fn candidates(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
-    let lo = names.first().copied().map(lo_ext_dirs);
+    let lo = lo_ext_dirs_all(names);
     let (dirs, system) = search_tiers(lo.as_deref());
     let (region_packs, other_packs) = crate::packs::spelling_dirs(names);
     ordered(names, &dirs, &region_packs, &system, &other_packs)
@@ -207,7 +207,7 @@ pub(crate) fn ordered(
 /// then an installed pack named exactly by one of `names` (`en_GB` → `en-gb`), then the system's
 /// folders, `names` only. English uses it: en-GB never falls back to an `en_US` file or pack.
 pub fn candidates_exact(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
-    let lo = names.first().copied().map(lo_ext_dirs);
+    let lo = lo_ext_dirs_all(names);
     let (dirs, system) = search_tiers(lo.as_deref());
     ordered(names, &dirs, &crate::packs::exact_spelling_dirs(names), &system, &[])
 }
@@ -254,3 +254,16 @@ pub fn find_in(dir: &Path, names: &[&str]) -> Option<(PathBuf, PathBuf)> {
         (aff.is_file() && dic.is_file()).then_some((aff, dic))
     })
 }
+
+/// The LibreOffice extension directories for every one of `names`, without repeats
+/// (`ro_RO`, `ro_MD` → `dict-ro`, `dict-ro-RO`, `dict-ro-MD`), or `None` for no names.
+pub(super) fn lo_ext_dirs_all(names: &[&str]) -> Option<Vec<String>> {
+    let mut out: Vec<String> = Vec::new();
+    for ext in names.iter().flat_map(|n| lo_ext_dirs(n)) {
+        if !out.contains(&ext) {
+            out.push(ext);
+        }
+    }
+    (!out.is_empty()).then_some(out)
+}
+

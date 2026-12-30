@@ -597,8 +597,37 @@ impl AffixDict {
         self.keepcase.is_some() && self.contains(w) && !self.contains_except(&self.normalize(w), self.excluded(false).keeping(self.keepcase))
     }
 
+    /// Does a listed spelling block a language-specific compound fallback?
+    pub(crate) fn excludes_spelling(&self, word: &str) -> bool {
+        self.excludes_variant(word, false)
+    }
+
+    /// Does a listed spelling block suggestion fallback, including case variants?
+    pub(crate) fn excludes_suggestions(&self, word: &str) -> bool {
+        self.excludes_variant(word, true)
+    }
+
+    /// Probe listed forms without relaxing the public spelling/suggestion exclusions.
+    fn excludes_variant(&self, word: &str, suggesting: bool) -> bool {
+        let excluded = self.excluded(suggesting).keeping(self.keepcase);
+        let blocked = |form: &str| {
+            let normalized = self.normalize(form);
+            // A form listed only as a NEEDAFFIX stem (`casă-caz/NA`) is no word on its own, so its
+            // parts can't make it one either.
+            let needs_affix = self.need_affix.is_some_and(|f| self.stem_set(&normalized).is_some_and(|set| has(set, f)))
+                && !self.check_except(form, Excluded::default());
+            self.is_forbidden(&normalized) || needs_affix || (self.check_except(form, Excluded::default()) && !self.check_except(form, excluded))
+        };
+        let lower = word.to_lowercase();
+        blocked(word) || blocked(&lower) || blocked(&capitalize(&lower))
+    }
+
     fn check_except(&self, w: &str, excluded: Excluded) -> bool {
         let w = self.normalize(w);
+        // An explicitly forbidden spelling wins over every case/compound fallback.
+        if self.is_forbidden(&w) {
+            return false;
+        }
         if self.contains_except(&w, excluded) {
             return true;
         }
@@ -607,7 +636,13 @@ impl AffixDict {
             return false;
         }
         let keep = excluded.keeping(self.keepcase);
-        match casing(&w) {
+        let case = casing(&w);
+        // A listed spelling excluded from suggestions must not return through its
+        // allowed lower-case homograph (CAZ/N versus caz). Unlisted capitals still fall back.
+        if case != Casing::Lower && self.contains_except(&w, Excluded::default()) {
+            return false;
+        }
+        match case {
             Casing::Lower => false,
             // A compound may join a capitalized stem to others, and the word start with a
             // capital (`FooQux` from `foo` and `Qux`: right in the CLI).

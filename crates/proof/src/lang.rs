@@ -71,6 +71,11 @@ pub enum ProofLang {
     /// dictionary (else the neighbouring Rioplatense `es_AR`, a Latin American or a generic one),
     /// and the `vos` forms of verbs (`tenés`, `vení`, `decime`) accepted ([`crate::es::voseo`]).
     EsUy,
+    /// Romanian (`ro`, `ro-RO`, `ro-MD`; also ISO 639-2 `ron`/`rum` and the withdrawn Moldovan
+    /// `mo`/`mol`): the installed Hunspell dictionary (`ro_RO`, when there is one), Romanian
+    /// suggestions and the Romanian grammar rules ([`crate::ro`]). Hyphenation keeps the fallback
+    /// English patterns.
+    Ro,
     /// Gujarati (`gu`, `gu-IN`, `guj`): the installed Hunspell dictionary (`gu_IN`, when there is
     /// one), dictionary-driven suggestions and generic checks with Gujarati messages.
     /// Hyphenation breaks between aksharas ([`crate::indic`]), or follows a `gu` pack's patterns.
@@ -100,7 +105,7 @@ pub enum ProofLang {
 
 impl ProofLang {
     /// Every language with a spelling dictionary, in display order.
-    pub const PROOFED: [ProofLang; 18] = [
+    pub const PROOFED: [ProofLang; 19] = [
         ProofLang::En,
         ProofLang::EnGb,
         ProofLang::EnAu,
@@ -119,6 +124,7 @@ impl ProofLang {
         ProofLang::EsUy,
         ProofLang::Gu,
         ProofLang::Hi,
+        ProofLang::Ro,
     ];
 
     /// The proofing language of a BCP 47 tag (`pl-PL`, `en_GB`, `PL`…). The primary subtag
@@ -156,6 +162,12 @@ impl ProofLang {
             ProofLang::Cs
         } else if primary.eq_ignore_ascii_case("id") || primary.eq_ignore_ascii_case("ind") || primary.eq_ignore_ascii_case("in") {
             ProofLang::Id
+        } else if ["ro", "ron", "rum", "mo", "mol"].iter().any(|p| primary.eq_ignore_ascii_case(p))
+            && effective_script(tag).is_none_or(|s| s == "latn")
+        {
+            // `mo`/`mol` are the withdrawn Moldovan tags, Romanian since 2008. Romanian in another
+            // script (`ro-Cyrl`, `mo-Cyrl`) keeps its own pack.
+            ProofLang::Ro
         } else if primary.eq_ignore_ascii_case("gu") || primary.eq_ignore_ascii_case("guj") {
             ProofLang::Gu
         } else if primary.eq_ignore_ascii_case("hi") || primary.eq_ignore_ascii_case("hin") {
@@ -245,6 +257,7 @@ impl ProofLang {
             ProofLang::Id => "id",
             ProofLang::Gu => "gu",
             ProofLang::Hi => "hi",
+            ProofLang::Ro => "ro",
             ProofLang::Es | ProofLang::EsMx | ProofLang::Es419 | ProofLang::EsUy => "es",
             ProofLang::De => "de",
             ProofLang::Other => "",
@@ -401,7 +414,7 @@ pub(crate) fn default_script(primary: &str) -> Option<&'static str> {
 pub(crate) fn effective_script(tag: &str) -> Option<String> {
     let mut parts = tag.split(['-', '_']);
     let primary = parts.next().unwrap_or_default().to_ascii_lowercase();
-    parts.find(|p| is_script(p)).map(str::to_ascii_lowercase).or_else(|| default_script(&primary).map(str::to_string))
+    parts.take_while(|p| p.len() != 1).find(|p| is_script(p)).map(str::to_ascii_lowercase).or_else(|| default_script(&primary).map(str::to_string))
 }
 
 /// The position of the region among a tag's subtags: the first two-letter or three-digit one
