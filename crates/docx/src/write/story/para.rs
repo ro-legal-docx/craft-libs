@@ -139,6 +139,7 @@ impl Writer<'_> {
         let inline = std::mem::take(&mut self.inline_controls);
         // Split into pieces with their props.
         let mut pieces: Vec<(Piece, &CharProps)> = Vec::new();
+        let skipped = self.lifted_bookmarks.get(self.block_path.as_slice());
         let mut k = 0usize;
         // Runs of mixed direction are split so Word orders them as WordCraft does (#1543).
         let rtl_para = self.doc.styles.resolve_para(&p.props).bidi;
@@ -157,12 +158,12 @@ impl Writer<'_> {
             let mut buf = String::new();
             for (ci, c) in text.char_indices() {
                 let special = if c == craft_wordmodel::para::OBJ {
-                    let o = p.objects.get(k);
+                    let index = k;
                     k += 1;
-                    Some(match o {
-                        Some(o) => Piece::Obj(o, base + ci),
-                        None => Piece::Text(String::new()),
-                    })
+                    if skipped.is_some_and(|indices| indices.contains(&index)) {
+                        continue;
+                    }
+                    Some(p.objects.get(index).map_or_else(|| Piece::Text(String::new()), |o| Piece::Obj(o, base + ci)))
                 } else {
                     char_piece(c, sym_font)
                 };
