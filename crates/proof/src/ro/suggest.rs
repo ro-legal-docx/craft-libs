@@ -647,6 +647,7 @@ mod tests {
         }
         let ms = t.elapsed().as_secs_f64() * 1000.0;
         eprintln!("3 suggestion calls: {ms:.0} ms");
+        // time-bound: allow(This benchmark measures the combined latency of three Romanian suggestion calls after dictionary warmup.)
         assert!(ms < 20_000.0, "{ms} ms");
     }
     #[test]
