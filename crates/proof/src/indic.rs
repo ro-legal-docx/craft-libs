@@ -309,7 +309,7 @@ fn tamil_starts(word: &[char], kinds: &[Kind], i: usize) -> bool {
             }
     };
     let closes = kinds.get(i + 1) == Some(&Kind::Virama) && !(conjunct(i) && kinds.get(i + 3) != Some(&Kind::Virama));
-    !closes && !(i >= 2 && conjunct(i - 2))
+    !(closes || i >= 2 && conjunct(i - 2))
 }
 
 #[cfg(test)]
