@@ -784,6 +784,7 @@ fn section_page_numbers_survive_public_write_read() {
         assert_eq!(first.page_num_format, craft_wordmodel::section::NumFormat::LowerRoman);
         assert_eq!(reopened.last_section.page_num_start, None, "the last section still continues");
         assert_eq!(reopened.last_section.page_num_format, craft_wordmodel::section::NumFormat::UpperLetter);
+    }
 }
 
 /// Small-gap dashes keep their distinct DOC border type through repeated saves.

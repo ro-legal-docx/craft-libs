@@ -148,10 +148,10 @@ use grammar_en::grammar_en;
 pub use lang::{PackLocale, ProofLang};
 pub use languages::{dictionary_load_error, english_source, installed_dictionaries, pack_dictionary_file, set_dictionaries_folder};
 pub(crate) use languages::{language, reload_dictionaries};
-pub(crate) use user_dict::{in_user_dictionary, user_and_ignored_words};
 pub use user_dict::{
     MAX_CUSTOM_WORD_CHARS, add_word, custom_word, ignore_word, load_user_dictionary, remove_word, save_user_dictionary, user_dictionary,
 };
+pub(crate) use user_dict::{in_user_dictionary, user_and_ignored_words};
 
 /// A problem found in text: byte range, kind, message and suggestions.
 #[derive(Clone, Debug, PartialEq)]

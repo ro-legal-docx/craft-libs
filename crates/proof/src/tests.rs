@@ -751,43 +751,42 @@ proptest::proptest! {
     }
 }
 
-    /// The `ProofLang::Ro` row of [`LANGUAGES`] without Language data: spelling, its message,
-    /// suggestions and grammar reach the `ro` module (CodeRabbit on craft-libs#550).
-    #[test]
-    fn romanian_spelling_dispatches_without_language_data() {
-        crate::hold_dictionary_tests();
-        ro::test_dict::install();
-        let ro = "Fata merge acasă și citește o carte într-o zi frumoasă.";
-        assert!(check_spelling_in(ro, ProofLang::Ro).is_empty(), "{:?}", check_spelling_in(ro, ProofLang::Ro));
-        let v = check_spelling_in("Merg la Brașov cu cîine.", ProofLang::Ro);
-        assert_eq!(flagged("Merg la Brașov cu cîine.", &v), ["cîine"]);
-        assert_eq!((v[0].lang, v[0].message.as_str()), (ProofLang::Ro, "Posibilă greșeală de ortografie"));
-        assert!(check_spelling_in("Ştiinţă şi ţară.", ProofLang::Ro).is_empty());
-        assert!(suggest_in("cîine", 5, ProofLang::Ro).contains(&"câine".to_string()));
-        assert!(check_grammar_in("Instanta de judecată.", ProofLang::Ro).iter().any(|i| i.suggestions == ["Instanța"]));
-        assert!(check_grammar_in("Nu este nici un calculator, nici un telefon.", ProofLang::Ro).is_empty());
-        assert_eq!(ProofLang::from_tag(Some("ro-RO")), ProofLang::Ro);
-    }
+/// The `ProofLang::Ro` row of [`LANGUAGES`] without Language data: spelling, its message,
+/// suggestions and grammar reach the `ro` module (CodeRabbit on craft-libs#550).
+#[test]
+fn romanian_spelling_dispatches_without_language_data() {
+    crate::hold_dictionary_tests();
+    ro::test_dict::install();
+    let ro = "Fata merge acasă și citește o carte într-o zi frumoasă.";
+    assert!(check_spelling_in(ro, ProofLang::Ro).is_empty(), "{:?}", check_spelling_in(ro, ProofLang::Ro));
+    let v = check_spelling_in("Merg la Brașov cu cîine.", ProofLang::Ro);
+    assert_eq!(flagged("Merg la Brașov cu cîine.", &v), ["cîine"]);
+    assert_eq!((v[0].lang, v[0].message.as_str()), (ProofLang::Ro, "Posibilă greșeală de ortografie"));
+    assert!(check_spelling_in("Ştiinţă şi ţară.", ProofLang::Ro).is_empty());
+    assert!(suggest_in("cîine", 5, ProofLang::Ro).contains(&"câine".to_string()));
+    assert!(check_grammar_in("Instanta de judecată.", ProofLang::Ro).iter().any(|i| i.suggestions == ["Instanța"]));
+    assert!(check_grammar_in("Nu este nici un calculator, nici un telefon.", ProofLang::Ro).is_empty());
+    assert_eq!(ProofLang::from_tag(Some("ro-RO")), ProofLang::Ro);
+}
 
-    #[cfg_attr(not(craft_proof_data), ignore = "needs the Language data (CRAFT_I18N_DIR)")]
-    #[test]
-    fn romanian_uses_its_own_tools() {
-        // English results depend on the dictionaries other tests install.
-        crate::hold_dictionary_tests();
-        ro::test_dict::install();
-        let ro = "Fata merge acasă și citește o carte într-o zi frumoasă.";
-        assert!(check_spelling_in(ro, ProofLang::Ro).is_empty(), "{:?}", check_spelling_in(ro, ProofLang::Ro));
-        assert!(check_spelling_in(ro, ProofLang::En).len() >= 3, "Romanian words are English misspellings");
-        let v = check_spelling_in("Merg la Brașov cu cîine.", ProofLang::Ro);
-        assert_eq!(flagged("Merg la Brașov cu cîine.", &v), ["cîine"]);
-        assert_eq!((v[0].lang, v[0].message.as_str()), (ProofLang::Ro, "Posibilă greșeală de ortografie"));
-        assert!(suggest_in("cîine", 5, ProofLang::Ro).contains(&"câine".to_string()));
-        // Text typed with cedilla letters is not flagged word by word.
-        assert!(check_spelling_in("Ştiinţă şi ţară.", ProofLang::Ro).is_empty());
-        // Romanian grammar speaks Romanian and has no English a/an rule.
-        let g = check_grammar_in("acesta acesta este a apple, nici un test", ProofLang::Ro);
-        assert!(g.iter().any(|i| i.message == "Cuvânt repetat: „acesta”"), "{g:?}");
-        assert!(!g.iter().any(|i| i.message.starts_with("Se scrie legat:")), "context-dependent wording: {g:?}");
-        assert!(!g.iter().any(|i| i.message.contains("\"an\"")), "{g:?}");
-    }
-
+#[cfg_attr(not(craft_proof_data), ignore = "needs the Language data (CRAFT_I18N_DIR)")]
+#[test]
+fn romanian_uses_its_own_tools() {
+    // English results depend on the dictionaries other tests install.
+    crate::hold_dictionary_tests();
+    ro::test_dict::install();
+    let ro = "Fata merge acasă și citește o carte într-o zi frumoasă.";
+    assert!(check_spelling_in(ro, ProofLang::Ro).is_empty(), "{:?}", check_spelling_in(ro, ProofLang::Ro));
+    assert!(check_spelling_in(ro, ProofLang::En).len() >= 3, "Romanian words are English misspellings");
+    let v = check_spelling_in("Merg la Brașov cu cîine.", ProofLang::Ro);
+    assert_eq!(flagged("Merg la Brașov cu cîine.", &v), ["cîine"]);
+    assert_eq!((v[0].lang, v[0].message.as_str()), (ProofLang::Ro, "Posibilă greșeală de ortografie"));
+    assert!(suggest_in("cîine", 5, ProofLang::Ro).contains(&"câine".to_string()));
+    // Text typed with cedilla letters is not flagged word by word.
+    assert!(check_spelling_in("Ştiinţă şi ţară.", ProofLang::Ro).is_empty());
+    // Romanian grammar speaks Romanian and has no English a/an rule.
+    let g = check_grammar_in("acesta acesta este a apple, nici un test", ProofLang::Ro);
+    assert!(g.iter().any(|i| i.message == "Cuvânt repetat: „acesta”"), "{g:?}");
+    assert!(!g.iter().any(|i| i.message.starts_with("Se scrie legat:")), "context-dependent wording: {g:?}");
+    assert!(!g.iter().any(|i| i.message.contains("\"an\"")), "{g:?}");
+}

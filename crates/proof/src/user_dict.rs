@@ -174,6 +174,15 @@ fn save_user_dictionary_bounded(path: &std::path::Path, removed: &[String], max_
     written
 }
 
+/// Every user-dictionary and Ignore All entry (lower case, composed), for a language that keeps
+/// its own index of them in another spelling (Romanian's comma-below keys), rebuilt when
+/// [`dictionary_generation`] changes.
+pub(crate) fn user_and_ignored_words() -> Vec<String> {
+    let mut v: Vec<String> = user_words().read().unwrap_or_else(std::sync::PoisonError::into_inner).iter().cloned().collect();
+    v.extend(ignored_words().read().unwrap_or_else(std::sync::PoisonError::into_inner).iter().cloned());
+    v
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -200,13 +209,3 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
-
-/// Every user-dictionary and Ignore All entry (lower case, composed), for a language that keeps
-/// its own index of them in another spelling (Romanian's comma-below keys), rebuilt when
-/// [`dictionary_generation`] changes.
-pub(crate) fn user_and_ignored_words() -> Vec<String> {
-    let mut v: Vec<String> = user_words().read().unwrap_or_else(std::sync::PoisonError::into_inner).iter().cloned().collect();
-    v.extend(ignored_words().read().unwrap_or_else(std::sync::PoisonError::into_inner).iter().cloned());
-    v
-}
-

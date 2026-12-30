@@ -227,7 +227,6 @@ pub fn user_candidates(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
 /// and, on Windows, dictionaries beside the executable. System dictionaries remain excluded.
 pub fn user_dirs() -> Vec<PathBuf> {
     search_tiers(None).0
-
 }
 
 /// [`candidates`] in `dirs`.
@@ -265,4 +264,3 @@ pub(super) fn lo_ext_dirs_all(names: &[&str]) -> Option<Vec<String>> {
     }
     (!out.is_empty()).then_some(out)
 }
-
