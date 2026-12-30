@@ -42,6 +42,10 @@ fn foreign(sddl: &str, me: &str, inherit_only: bool) -> Option<String> {
         Some(o) => return Some(format!("it is owned by {}", another_account(o, ""))),
         None => return Some("its owner can't be read".into()),
     }
+    foreign_dacl(sddl, me, inherit_only)
+}
+
+fn foreign_dacl(sddl: &str, me: &str, inherit_only: bool) -> Option<String> {
     let Some(dacl) = section(sddl, "D:") else {
         return Some("it has no access list, so every user may read it".into());
     };
@@ -886,10 +890,20 @@ $n = [CraftProbe.Console]::GetConsoleProcessList($ids, 256)
         let me = current_user_sid().unwrap();
         let folder = sddl_of(&private).unwrap();
         assert_eq!((section(&folder, "O:"), foreign_access(&folder, &me)), (Some(me.as_str()), None), "{folder}");
+        // The ACL is inherited, the owner is not. An elevated token can default to
+        // Administrators for ordinary files. Check inheritance on a plain child
+        // and require the current user's ownership on the actual private file.
+        let child = private.join("inherited");
+        std::fs::OpenOptions::new().write(true).create_new(true).open(&child).unwrap();
+        let inherited = sddl_of(&child).unwrap();
+        assert!(!inherited.contains(";BU)") && !inherited.contains(";S-1-5-32-545)"), "{inherited}");
+        assert!(inherited.contains(&format!(";;;{me})")), "{inherited}");
+        assert_eq!(foreign_dacl(&inherited, &me, false), None, "{inherited}");
         let file = private.join("ctl.json");
-        std::fs::OpenOptions::new().write(true).create_new(true).open(&file).unwrap();
+        create_private_file_for_current_user(&file, b"private").unwrap();
         let sddl = sddl_of(&file).unwrap();
         assert!(!sddl.contains(";BU)") && !sddl.contains(";S-1-5-32-545)"), "Users must not inherit read access: {sddl}");
+        assert_eq!(section(&sddl, "O:"), Some(me.as_str()), "{sddl}");
         assert_eq!(foreign_access(&sddl, &me), None, "{sddl}");
         // The name is taken: the folder isn't reused.
         assert!(create_private_dir(&private, &user()).is_err());
