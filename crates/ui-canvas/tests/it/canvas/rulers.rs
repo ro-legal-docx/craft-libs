@@ -141,6 +141,13 @@ fn top_inch_labels(labels: TickLabels) -> Vec<String> {
             seen.set(rulers.content_rect());
         }
     });
+    // These checks parse decimal inches with Rust's dot-based number syntax.
+    use craft_host::{AppInfo, Host};
+    use std::sync::Arc;
+    let (i18n, problems) = craft_i18n::I18n::from_owned([], &["en"]);
+    assert!(problems.is_empty(), "{problems:?}");
+    i18n.set_format(craft_i18n::Format::from_tag("en-US"));
+    fixture.host(Arc::new(Host::builder(AppInfo { id: "trial", name: "Trial", version: "0" }).i18n(Arc::new(i18n)).build()));
     fixture.room(room);
     fixture.settle();
     let content = content.get();
